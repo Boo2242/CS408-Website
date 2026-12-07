@@ -2,198 +2,221 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Account - Pikmin Bloom Helper</title>
-    <style>
-        .flash-msg {
-            padding: 10px;
-            margin-bottom: 15px;
-            border-radius: 4px;
-        }
-        .flash-danger {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .flash-success {
-            background: #d4edda;
-            color: #155724;
-        }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body style="margin: 0; font-family: Arial, sans-serif; background: #f4f4f9;">
+<body class="bg-light min-vh-100">
+    {% include "_navbar.html" %}
 
-    <nav style="display: flex; justify-content: space-between; align-items: center; padding: 10px 30px; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif;">
-        <div style="font-weight: bold; font-size: 18px;">Pikmin Bloom Helper</div>
-        <div style="display: flex; gap: 20px; color: #555;">
-            <a href="{{ url_for('index') }}" style="text-decoration: none; color: inherit;">Home</a>
-            <a href="{{ url_for('timers_page') }}" style="text-decoration: none; color: inherit;">Timers</a>
-            <a href="{{ url_for('map_page') }}" style="text-decoration: none; color: inherit;">Map</a>
-            <a href="{{ url_for('tracker') }}" style="text-decoration: none; color: inherit;">Decor</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Friends</a>
-            <a href="{{ url_for('calculators_page') }}" style="text-decoration: none; color: inherit;">Calculators</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Chat</a>
-        </div>
-        <div>
-            <a href="{{ url_for('account') }}" title="Account Settings" style="display: inline-flex; align-items: center; text-decoration: none;">
-                <img src="{{ get_avatar_url(current_user.profile_picture) }}" 
-                    alt="Profile" 
-                    style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #ddd; cursor: pointer;">
-            </a>
-        </div>
-    </nav>
-
-    <!-- Main Content Container -->
-    <div style="max-width: 800px; margin: 30px auto; padding: 0 20px;">
-
+    <main class="container py-4" style="max-width: 820px;">
         <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="flash-msg {{ 'flash-danger' if category == 'danger' else 'flash-success' }}">
+                    <div class="alert alert-{{ 'danger' if category in ['danger', 'error'] else ('info' if category == 'info' else 'success') }} alert-dismissible fade show" role="alert">
                         {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
 
         <!-- Profile Header -->
-        <div style="display: flex; align-items: center; gap: 20px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
-            <img src="{{ get_avatar_url(current_user.profile_picture) }}" alt="Avatar" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #ccc;">
-            <div>
-                <h2 style="margin: 0 0 5px 0;">{{ current_user.username }}</h2>
-                <p style="color: #666; margin: 0;">{{ current_user.email }}</p>
+        <section class="card shadow-sm border-0 mb-4" aria-labelledby="profile-heading">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <img
+                    src="{{ get_avatar_url(current_user.profile_picture) }}"
+                    alt="{{ current_user.username }}'s avatar"
+                    class="rounded-circle border object-fit-cover"
+                    width="68"
+                    height="68"
+                >
+                <div>
+                    <h1 id="profile-heading" class="h4 mb-1">{{ current_user.username }}</h1>
+                    {% if current_user.email %}
+                        <p class="text-muted mb-0">{{ current_user.email }}</p>
+                    {% endif %}
+                </div>
             </div>
-        </div>
+        </section>
 
         <!-- Friend Search Section -->
-        <div style="margin-top: 25px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
-            <h3>Find Players</h3>
-            <form action="{{ url_for('search_users') }}" method="GET" style="display: flex; gap: 10px;">
-                <input type="text" name="q" placeholder="Search by username..." required style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
-                <button type="submit" style="padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Search</button>
-            </form>
-        </div>
+        <section class="card shadow-sm border-0 mb-4" aria-labelledby="search-heading">
+            <div class="card-body p-4">
+                <h2 id="search-heading" class="h5 mb-3">Find Players</h2>
+                <form action="{{ url_for('search_users') }}" method="GET" class="row g-2">
+                    <div class="col">
+                        <label for="player-search" class="visually-hidden">Search by username</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="player-search"
+                            name="q"
+                            placeholder="Search by username..."
+                            required
+                        >
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </div>
+                </form>
+            </div>
+        </section>
 
         <!-- Pending Friend Requests -->
         {% set incoming_requests = current_user.received_requests | selectattr('status', 'equalto', 'pending') | list %}
         {% if incoming_requests %}
-        <div style="margin-top: 25px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
-            <h3>Pending Friend Requests</h3>
-            <ul style="list-style: none; padding: 0; margin: 0;">
-                {% for req in incoming_requests %}
-                <li style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
-                    <span><strong>{{ req.user.username }}</strong> wants to connect</span>
-                    <div style="display: flex; gap: 10px;">
-                        <form action="{{ url_for('respond_friend_request', request_id=req.id, action='accept') }}" method="POST" style="margin:0;">
-                            <button type="submit" style="background: #28a745; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer;">Accept</button>
-                        </form>
-                        <form action="{{ url_for('respond_friend_request', request_id=req.id, action='deny') }}" method="POST" style="margin:0;">
-                            <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer;">Deny</button>
-                        </form>
-                    </div>
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-
-       <!-- Friends List Section -->
-        <div style="margin-top: 25px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
-            <h3>My Friends</h3>
-            {% set friendships = current_user.sent_requests | selectattr('status', 'equalto', 'accepted') | list + current_user.received_requests | selectattr('status', 'equalto', 'accepted') | list %}
-            
-            {% if not friendships %}
-                <p style="color: #777; margin: 0;">You haven't added any friends yet. Search for users above to connect!</p>
-            {% else %}
-                <ul style="list-style: none; padding: 0; margin: 0;">
-                    {% for f in friendships %}
-                        {% set friend_obj = f.friend if f.user_id == current_user.id else f.user %}
-                        {% set total, rare = get_user_decor_stats(friend_obj.id) if get_user_decor_stats else (0, 0) %}
-                        <li style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee;">
-                            
-                            <!-- Flex container for Avatar + Details -->
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                <img src="{{ get_avatar_url(friend_obj.profile_picture) }}" 
-                                     alt="{{ friend_obj.username }}" 
-                                     style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc;">
-                                <div>
-                                    <strong style="font-size: 16px;">{{ friend_obj.username }}</strong>
-                                    <div style="font-size: 13px; color: #666; margin-top: 4px;">
-                                        🌿 Total Decors: <strong>{{ total }}</strong> &nbsp;|&nbsp; ⭐ Rare Decors: <strong>{{ rare }}</strong>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {% if friend_obj.is_public %}
-                                <a href="{{ url_for('view_friend_tracker', friend_id=friend_obj.id) }}" style="text-decoration: none; background: #6c757d; color: white; padding: 6px 14px; border-radius: 4px; font-size: 14px;">View Collection</a>
-                            {% else %}
-                                <span style="background: #e9ecef; color: #6c757d; padding: 6px 14px; border-radius: 4px; font-size: 14px; cursor: not-allowed;">🔒 Private</span>
-                            {% endif %}
-                        </li>
+        <section class="card shadow-sm border-0 mb-4" aria-labelledby="pending-requests-heading">
+            <div class="card-body p-4">
+                <h2 id="pending-requests-heading" class="h5 mb-3">Pending Friend Requests</h2>
+                <ul class="list-group list-group-flush">
+                    {% for req in incoming_requests %}
+                    <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span><strong>{{ req.user.username }}</strong> wants to connect</span>
+                        <div class="d-flex gap-2">
+                            <form action="{{ url_for('respond_friend_request', request_id=req.id, action='accept') }}" method="POST" class="m-0">
+                                <button type="submit" class="btn btn-success btn-sm" aria-label="Accept friend request from {{ req.user.username }}">Accept</button>
+                            </form>
+                            <form action="{{ url_for('respond_friend_request', request_id=req.id, action='deny') }}" method="POST" class="m-0">
+                                <button type="submit" class="btn btn-danger btn-sm" aria-label="Deny friend request from {{ req.user.username }}">Deny</button>
+                            </form>
+                        </div>
+                    </li>
                     {% endfor %}
                 </ul>
-            {% endif %}
-        </div>
-
-    </div>
-    <div style="background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-top: 24px;">
-    <h3 style="margin-top: 0;">Account Settings</h3>
-    
-    <form method="POST" action="{{ url_for('update_account_settings') }}">
-        <!-- Avatar Picker -->
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; font-weight: bold; margin-bottom: 8px;">Choose Profile Avatar:</label>
-            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                {% for avatar in available_avatars %}
-                <label style="cursor: pointer; text-align: center;">
-                    <input type="radio" name="profile_picture" value="{{ avatar }}" 
-                           {% if current_user.profile_picture == avatar %}checked{% endif %}
-                           style="display: block; margin: 0 auto 4px;">
-                    <img src="{{ url_for('static', filename='images/pikmin/' + avatar) }}" 
-                         alt="{{ avatar }}" 
-                         style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ddd; object-fit: cover;">
-                </label>
-                {% endfor %}
             </div>
-        </div>
+        </section>
+        {% endif %}
 
-        <!-- Privacy Toggle -->
-        <div style="margin-bottom: 20px;">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" name="is_public" {% if current_user.is_public %}checked{% endif %}>
-                <span><strong>Public Profile</strong> — Allow friends and players to view your decor collection</span>
-            </label>
-        </div>
-        <div style="margin-top: 12px; margin-bottom: 16px;">
-            <label style="display: block; font-weight: bold; margin-bottom: 6px;">Or Use Custom Image URL:</label>
-            <input type="url" 
-                name="custom_avatar_url" 
-                value="{{ current_user.profile_picture if current_user.profile_picture and current_user.profile_picture.startswith(('http://', 'https://')) else '' }}"
-                placeholder="https://example.com/my-pikmin-avatar.png" 
-                style="width: 100%; max-width: 420px; padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
-            <small style="display: block; color: #666; margin-top: 4px;">
-                Leave blank to use your selected preset Pikmin avatar above.
-            </small>
-        </div>
+        <!-- Friends List Section -->
+        <section class="card shadow-sm border-0 mb-4" aria-labelledby="friends-heading">
+            <div class="card-body p-4">
+                <h2 id="friends-heading" class="h5 mb-3">My Friends</h2>
+                {% set friendships = current_user.sent_requests | selectattr('status', 'equalto', 'accepted') | list + current_user.received_requests | selectattr('status', 'equalto', 'accepted') | list %}
 
-        <button type="submit" style="background: #007bff; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer;">
-            Save Settings
-        </button>
-    </form>
+                {% if not friendships %}
+                    <p class="text-muted mb-0">You haven't added any friends yet. Search for users above to connect!</p>
+                {% else %}
+                    <ul class="list-group list-group-flush">
+                        {% for f in friendships %}
+                            {% set friend_obj = f.friend if f.user_id == current_user.id else f.user %}
+                            {% set total, rare = get_user_decor_stats(friend_obj.id) if get_user_decor_stats else (0, 0) %}
+                            <li class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img
+                                        src="{{ get_avatar_url(friend_obj.profile_picture) }}"
+                                        alt="{{ friend_obj.username }}'s avatar"
+                                        class="rounded-circle border object-fit-cover"
+                                        width="44"
+                                        height="44"
+                                    >
+                                    <div>
+                                        <div class="fw-bold">{{ friend_obj.username }}</div>
+                                        <div class="small text-muted mt-1">
+                                            <span aria-hidden="true">🌿</span> Total Decors: <strong>{{ total }}</strong>
+                                            <span class="mx-2" aria-hidden="true">|</span>
+                                            <span aria-hidden="true">⭐</span> Rare Decors: <strong>{{ rare }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
 
-    <hr style="margin: 24px 0; border: none; border-top: 1px solid #eee;">
+                                {% if friend_obj.is_public %}
+                                    <a href="{{ url_for('view_friend_tracker', friend_id=friend_obj.id) }}" class="btn btn-outline-secondary btn-sm">
+                                        View Collection
+                                    </a>
+                                {% else %}
+                                    <span class="badge text-bg-light border text-secondary py-2 px-3">
+                                        <span aria-hidden="true">🔒</span> Private
+                                    </span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </section>
 
-    <!-- Session & Danger Zone -->
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <a href="{{ url_for('logout') }}" style="padding: 8px 16px; background: #6c757d; color: white; text-decoration: none; border-radius: 6px;">
-            Log Out
-        </a>
+        <!-- Account Settings Section -->
+        <section class="card shadow-sm border-0 mb-4" aria-labelledby="settings-heading">
+            <div class="card-body p-4">
+                <h2 id="settings-heading" class="h5 mb-3">Account Settings</h2>
 
-        <form method="POST" action="{{ url_for('delete_account') }}" onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
-            <button type="submit" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">
-                Delete Account
-            </button>
-        </form>
-    </div>
-</div>
+                <form method="POST" action="{{ url_for('update_account_settings') }}">
+                    <!-- Avatar Picker -->
+                    <fieldset class="mb-3">
+                        <legend class="col-form-label fw-bold pt-0 mb-2">Choose Profile Avatar:</legend>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for avatar in available_avatars %}
+                            <label class="text-center border rounded p-2 bg-light" style="cursor: pointer;">
+                                <input
+                                    type="radio"
+                                    class="form-check-input d-block mx-auto mb-1"
+                                    name="profile_picture"
+                                    value="{{ avatar }}"
+                                    {% if current_user.profile_picture == avatar %}checked{% endif %}
+                                >
+                                <img
+                                    src="{{ url_for('static', filename='images/pikmin/' + avatar) }}"
+                                    alt="{{ avatar.rsplit('.', 1)[0] | replace('_', ' ') | title }} avatar"
+                                    class="rounded-circle border object-fit-cover"
+                                    width="48"
+                                    height="48"
+                                >
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <!-- Custom Avatar URL -->
+                    <div class="mb-3">
+                        <label for="custom_avatar_url" class="form-label fw-bold">Or Use Custom Image URL:</label>
+                        <input
+                            type="url"
+                            class="form-control"
+                            id="custom_avatar_url"
+                            name="custom_avatar_url"
+                            style="max-width: 460px;"
+                            aria-describedby="customAvatarHelp"
+                            value="{{ current_user.profile_picture if current_user.profile_picture and current_user.profile_picture.startswith(('http://', 'https://')) else '' }}"
+                            placeholder="https://example.com/my-pikmin-avatar.png"
+                        >
+                        <div id="customAvatarHelp" class="form-text">
+                            Leave blank to use your selected preset Pikmin avatar above.
+                        </div>
+                    </div>
+
+                    <!-- Privacy Toggle -->
+                    <div class="form-check mb-4">
+                        <input
+                            type="checkbox"
+                            class="form-check-input"
+                            id="is_public"
+                            name="is_public"
+                            {% if current_user.is_public %}checked{% endif %}
+                        >
+                        <label class="form-check-label" for="is_public">
+                            <strong>Public Profile</strong> — Allow friends and players to view your decor collection
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+
+                <hr class="my-4">
+
+                <!-- Session & Danger Zone -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a href="{{ url_for('logout') }}" class="btn btn-secondary">Log Out</a>
+
+                    <form method="POST" action="{{ url_for('delete_account') }}" onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
+                        <button type="submit" class="btn btn-danger">Delete Account</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

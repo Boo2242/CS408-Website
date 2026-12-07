@@ -2,44 +2,67 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Search Users - Pikmin Bloom Companion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-    <div class="container" style="max-width: 600px; margin: 40px auto; font-family: sans-serif;">
-        <h2>Find Friends</h2>
-        <form method="GET" action="{{ url_for('search_users') }}" style="margin-bottom: 20px;">
-            <input type="text" name="q" value="{{ query }}" placeholder="Search by username..." style="padding: 8px; width: 70%;">
-            <button type="submit" style="padding: 8px 16px;">Search</button>
-        </form>
+<body class="bg-light min-vh-100">
+    {% include "_navbar.html" %}
 
-        <p><a href="{{ url_for('account') }}">← Back to Account Dashboard</a></p>
+    <main class="container py-4" style="max-width: 680px;">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h1 class="h4 mb-0">Find Friends</h1>
+                    <a href="{{ url_for('account') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Account Dashboard</a>
+                </div>
 
-        <hr>
+                <form method="GET" action="{{ url_for('search_users') }}" class="row g-2 mb-4">
+                    <div class="col">
+                        <label for="userSearchInput" class="visually-hidden">Search by username</label>
+                        <input
+                            type="text"
+                            id="userSearchInput"
+                            name="q"
+                            class="form-control"
+                            value="{{ query }}"
+                            placeholder="Search by username..."
+                        >
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </div>
+                </form>
 
-        {% if query %}
-            <h3>Results for "{{ query }}"</h3>
-            {% if users %}
-                <ul style="list-style: none; padding: 0;">
-                    {% for u in users %}
-                        <li style="padding: 10px 0; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;">
-                            <span><strong>{{ u.username }}</strong></span>
-                            <div>
-                                {% if u.id in connected_ids %}
-                                    <span style="color: gray; font-size: 0.9em;">Connected / Pending</span>
-                                {% else %}
-                                    <form action="{{ url_for('send_friend_request', friend_id=u.id) }}" method="POST" style="display:inline;">
-                                        <button type="submit" style="padding: 4px 10px;">Add Friend</button>
-                                    </form>
-                                {% endif %}
-                            </div>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p>No users found matching "{{ query }}".</p>
-            {% endif %}
-        {% endif %}
-    </div>
+                {% if query %}
+                    <hr>
+                    <h2 class="h5 mb-3">Results for &ldquo;{{ query }}&rdquo;</h2>
+                    {% if users %}
+                        <ul class="list-group list-group-flush">
+                            {% for u in users %}
+                                <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-2">
+                                    <span class="fw-semibold">{{ u.username }}</span>
+                                    <div>
+                                        {% if u.id in connected_ids %}
+                                            <span class="badge text-bg-secondary">Connected / Pending</span>
+                                        {% else %}
+                                            <form action="{{ url_for('send_friend_request', friend_id=u.id) }}" method="POST" class="d-inline m-0">
+                                                <button type="submit" class="btn btn-success btn-sm">Add Friend</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted mb-0">No users found matching &ldquo;{{ query }}&rdquo;.</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

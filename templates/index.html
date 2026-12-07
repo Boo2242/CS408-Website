@@ -2,57 +2,45 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pikmin Bloom Helper</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f7f6; padding: 60px; text-align: center; margin: 0; }
-        .container { max-width: 600px; margin: auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        h1 { color: #2c3e50; }
-        p { color: #555; font-size: 1.1em; }
-        .btn { display: inline-block; padding: 12px 24px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 4px; margin: 10px; font-weight: bold; }
-        .btn:hover { background-color: #219653; }
-        .btn-alt { background-color: #2980b9; }
-        .btn-alt:hover { background-color: #1f618d; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-    <nav style="display: flex; justify-content: space-between; align-items: center; padding: 10px 30px; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif;">
-        <div style="font-weight: bold; font-size: 18px;">Pikmin Bloom Helper</div>
-        <div style="display: flex; gap: 20px; color: #555;">
-            <a href="{{ url_for('index') }}" style="text-decoration: none; color: inherit;">Home</a>
-            <a href="{{ url_for('timers_page') }}" style="text-decoration: none; color: inherit;">Timers</a>
-            <a href="{{ url_for('map_page') }}" style="text-decoration: none; color: inherit;">Map</a>
-            <a href="{{ url_for('tracker') }}" style="text-decoration: none; color: inherit;">Decor</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Friends</a>
-            <a href="{{ url_for('calculators_page') }}" style="text-decoration: none; color: inherit;">Calculators</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Chat</a>
-        </div>
-        <div>
-        <div>
-            <a href="{{ url_for('account') }}" title="Account Settings" style="display: inline-flex; align-items: center; text-decoration: none;">
-                <img src="{{ get_avatar_url(current_user.profile_picture) }}" 
-                    alt="Profile" 
-                    style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #ddd; cursor: pointer;">
-            </a>
-        </div>
-    </nav>
-    <div class="container">
-        <h1>Welcome to Pikmin Bloom Helper! 🌸🌱</h1>
-        <p>Your ultimate companion for tracking and optimizing your Pikmin Bloom journey.</p>
-        
-        <hr style="border: none; border-top: 1px solid #eee; margin: 25px 0;">
+<body class="bg-light min-vh-100 d-flex flex-column">
+    {% include "_navbar.html" %}
 
-        {% if current_user.is_authenticated %}
-            <p>Welcome back, <strong>{{ current_user.username }}</strong>!</p>
-            <a href="{{ url_for('account') }}" class="btn">Go to My Account</a>
-            <a href="{{ url_for('logout') }}" class="btn" style="background-color: #e74c3c;">Log Out</a>
-            <a href="{{ url_for('tracker') }}" class="btn" style="background-color: #0c71cf;">Tracker</a>
-            <a href="{{ url_for('timers_page') }}" style="background: #3498db; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px;">Timers</a>
-            <a href="{{ url_for('calculators_page') }}" style="background: #3498db; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px;">Calculators</a>
-        {% else %}
-            <p>Please log in or register to access your account features.</p>
-            <a href="{{ url_for('login') }}" class="btn">Log In</a>
-            <a href="{{ url_for('register') }}" class="btn btn-alt">Register</a>
-        {% endif %}
-    </div>
+    <main class="container my-auto py-5" style="max-width: 680px;">
+        <div class="card shadow-sm border-0 text-center">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h2 card-title fw-bold mb-3">
+                    Welcome to Pikmin Bloom Helper! <span aria-hidden="true">🌸🌱</span>
+                </h1>
+                <p class="lead text-muted mb-4">
+                    Your ultimate companion for tracking and optimizing your Pikmin Bloom journey.
+                </p>
+
+                <hr class="my-4">
+
+                {% if current_user.is_authenticated %}
+                    <p class="mb-4">Welcome back, <strong>{{ current_user.username }}</strong>!</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a href="{{ url_for('account') }}" class="btn btn-success">Go to My Account</a>
+                        <a href="{{ url_for('tracker') }}" class="btn btn-primary">Decor Tracker</a>
+                        <a href="{{ url_for('timers_page') }}" class="btn btn-outline-primary">Timers</a>
+                        <a href="{{ url_for('calculators_page') }}" class="btn btn-outline-primary">Calculators</a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Log Out</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-4">Please log in or register to access your account features.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a href="{{ url_for('login') }}" class="btn btn-success px-4">Log In</a>
+                        <a href="{{ url_for('register') }}" class="btn btn-primary px-4">Register</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -2,86 +2,107 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pikmin Bloom Helper - Detector Radar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; background: #fff; }
-        .map-container { display: flex; height: calc(100vh - 50px); }
-        #map { flex: 1; height: 100%; }
-        .sidebar { width: 360px; background: #f9f9f9; padding: 20px; box-shadow: -2px 0 5px rgba(0,0,0,0.1); overflow-y: auto; }
-        .sync-btn { background: #3498db; color: #fff; border: none; padding: 10px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 15px; }
-        .poi-item { background: #fff; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; border-left: 5px solid #76c75c; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .roadside-banner { background: #fff3cd; color: #856404; padding: 12px; border-radius: 10px; font-size: 13px; text-align: center; font-weight: bold; border: 1px solid #ffeeba; }
+        .map-layout {
+            display: flex;
+            min-height: calc(100vh - 58px);
+        }
+        .radar-sidebar {
+            width: 380px;
+            max-width: 100%;
+            background: #f8f9fa;
+            overflow-y: auto;
+        }
+        #map {
+            flex: 1;
+            min-height: 460px;
+        }
+        .poi-item {
+            background: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 5px solid #76c75c;
+            font-size: 0.875rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+        @media (max-width: 768px) {
+            .map-layout {
+                flex-direction: column;
+            }
+            .radar-sidebar {
+                width: 100%;
+                max-height: 55vh;
+            }
+        }
     </style>
 </head>
-<body>
+<body class="bg-white">
+    {% include "_navbar.html" %}
 
-    <nav style="display: flex; justify-content: space-between; align-items: center; padding: 10px 30px; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif;">
-        <div style="font-weight: bold; font-size: 18px;">Pikmin Bloom Helper</div>
-        <div style="display: flex; gap: 20px; color: #555;">
-            <a href="{{ url_for('index') }}" style="text-decoration: none; color: inherit;">Home</a>
-            <a href="{{ url_for('timers_page') }}" style="text-decoration: none; color: inherit;">Timers</a>
-            <a href="{{ url_for('map_page') }}" style="text-decoration: none; color: inherit;">Map</a>
-            <a href="{{ url_for('tracker') }}" style="text-decoration: none; color: inherit;">Decor</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Friends</a>
-            <a href="{{ url_for('calculators_page') }}" style="text-decoration: none; color: inherit;">Calculators</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Chat</a>
-        </div>
-        <div>
-        <div>
-            <a href="{{ url_for('account') }}" title="Account Settings" style="display: inline-flex; align-items: center; text-decoration: none;">
-                <img src="{{ get_avatar_url(current_user.profile_picture) }}" 
-                    alt="Profile" 
-                    style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #ddd; cursor: pointer;">
-            </a>
-        </div>
-    </nav>
-
-    <div class="input-group mb-3">
-        <input type="text" id="map-search-input" class="form-control" placeholder="Search cached location (e.g. BSU, ExtraMile)...">
-        <button class="btn btn-outline-primary" type="button" id="search-jump-btn">Jump</button>
-    </div>
-
-    <div class="map-container">
+    <div class="map-layout">
         <!-- Sidebar Controls & Radar Results -->
-        <div class="sidebar">
-            <h3>📡 Detector Radar</h3>
-            <p style="font-size: 13px; color: #555;">Click anywhere on the map to drop your 100m detector and scan for nearby Decor POIs!</p>
-            <p style="font-size: 13px; color: #555;">Some locations may be incorrect, shrines only apply if in Japan</p>
-            
-            <form id="syncForm" action="{{ url_for('fetch_overpass') }}" method="POST">
+        <aside class="radar-sidebar p-3 p-md-4 border-end" aria-label="Detector Radar Controls">
+            <h1 class="h4 mb-2"><span aria-hidden="true">📡</span> Detector Radar</h1>
+            <p class="small text-muted mb-2">
+                Click anywhere on the map to drop your 100m detector and scan for nearby Decor POIs!
+            </p>
+            <p class="small text-muted mb-3">
+                Some locations may be incorrect; shrines only apply if in Japan.
+            </p>
+
+            <div class="input-group mb-3">
+                <label for="map-search-input" class="visually-hidden">Search cached location</label>
+                <input
+                    type="text"
+                    id="map-search-input"
+                    class="form-control"
+                    placeholder="Search cached location (e.g. BSU, ExtraMile)..."
+                >
+                <button class="btn btn-outline-primary" type="button" id="search-jump-btn">Jump</button>
+            </div>
+
+            <form id="syncForm" action="{{ url_for('fetch_overpass') }}" method="POST" class="mb-3">
                 <input type="hidden" name="lat" id="formLat" value="{{ current_lat }}">
                 <input type="hidden" name="lon" id="formLon" value="{{ current_lon }}">
                 <input type="hidden" name="zoom" id="formZoom" value="{{ current_zoom }}">
-                <button type="submit" class="sync-btn">🔄 Sync Valley OpenStreetMap Data</button>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                    <span aria-hidden="true">🔄</span> Sync Valley OpenStreetMap Data
+                </button>
             </form>
 
-            <div style="margin: 10px 0; font-size: 13px; color: #666; background: #eee; padding: 8px 12px; border-radius: 8px;">
-                📏 Detector Range: <strong>100 meters</strong> (Fixed)
+            <div class="alert alert-secondary py-2 px-3 small mb-3" role="note">
+                <span aria-hidden="true">📏</span> Detector Range: <strong>100 meters</strong> (Fixed)
             </div>
 
-            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ddd;">
-
-            <div class="card mb-3 p-3 shadow-sm bg-light">
-                <h6 class="fw-bold text-dark mb-2">🌿 Available Decors in Zone</h6>
-                <div id="zone-summary-list" class="d-flex flex-wrap gap-1">
-                    <!-- Dynamically populated -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-3">
+                    <h2 class="h6 fw-bold mb-2"><span aria-hidden="true">🌿</span> Available Decors in Zone</h2>
+                    <div id="zone-summary-list" class="d-flex flex-wrap gap-1" aria-live="polite">
+                        <!-- Dynamically populated -->
+                    </div>
                 </div>
             </div>
-            
-            <h4>🎯 Scan Results (<span id="resultCount">0</span> found)</h4>
-            <div id="radarResults" style="max-height: 400px; overflow-y: auto;">
-                <p style="font-size: 13px; color: #777;">Click on the map to run a detector scan.</p>
+
+            <h2 class="h6 fw-bold mb-2">
+                <span aria-hidden="true">🎯</span> Scan Results (<span id="resultCount">0</span> found)
+            </h2>
+            <div id="radarResults" style="max-height: 360px; overflow-y: auto;" aria-live="polite">
+                <p class="small text-muted">Click on the map to run a detector scan.</p>
             </div>
-        </div>
+        </aside>
 
         <!-- Leaflet Map View -->
-        <div id="map"></div>
+        <main id="map" aria-label="Interactive Decor Map"></main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script>
-        // Safely pass Jinja variables into global JavaScript variables
         const initialLat = Number("{{ current_lat }}") || 43.695;
         const initialLon = Number("{{ current_lon }}") || -116.353;
         const initialZoom = Number("{{ current_zoom }}") || 14;
@@ -89,42 +110,42 @@
         const map = L.map('map').setView([initialLat, initialLon], initialZoom);
 
         const DECOR_COLORS = {
-            "Restaurant": "#ff6b6b",        // Chef Hat
-            "Café": "#d4a373",              // Coffee Cup
-            "Sweetshop": "#ff8fab",         // Macaron / Donut
-            "Movie Theater": "#e056fd",     // Popcorn
-            "Pharmacy": "#00b894",          // Toothbrush
-            "Zoo": "#55efc4",               // Dandelion
-            "Forest": "#27ae60",            // Stag Beetle / Acorn
-            "Waterside": "#0984e3",         // Fishing Lure
-            "Post Office": "#fdcb6e",       // Stamp
-            "Art Gallery": "#e84393",       // Picture Frame
-            "Airport": "#74b9ff",           // Toy Airplane
-            "Station": "#6c5ce7",           // Paper Train
-            "Beach": "#ffeaa7",             // Shell
-            "Burger Place": "#fab1a0",      // Burger / Fries
-            "Mini-mart": "#ff7675",         // Bottle Cap
-            "Supermarket": "#55efc4",       // Mushroom / Banana
-            "Bakery": "#e17055",            // Baguette
-            "Hair Salon": "#fd79a8",        // Scissors
-            "Clothes Store": "#81ecec",     // Hair Tie
-            "Park": "#00b894",              // Clover
-            "Library": "#a29bfe",           // Tiny Book
-            "Sushi Restaurant": "#ff7675",  // Sushi
-            "Mountain": "#b2bec3",          // Mountain Pin
-            "Stadium": "#e17055",           // Ball Keychain
-            "Theme Park": "#fdcb6e",        // Theme Park Ticket
-            "Bus Stop": "#0984e3",          // Bus Papercraft
-            "Italian Restaurant": "#e17055",// Pizza
-            "University": "#a29bfe",        // College Crest Patch
-            "Default": "#b2bec3"            // Roadside
+            "Restaurant": "#ff6b6b",
+            "Café": "#d4a373",
+            "Sweetshop": "#ff8fab",
+            "Movie Theater": "#e056fd",
+            "Pharmacy": "#00b894",
+            "Zoo": "#55efc4",
+            "Forest": "#27ae60",
+            "Waterside": "#0984e3",
+            "Post Office": "#fdcb6e",
+            "Art Gallery": "#e84393",
+            "Airport": "#74b9ff",
+            "Station": "#6c5ce7",
+            "Beach": "#ffeaa7",
+            "Burger Place": "#fab1a0",
+            "Mini-mart": "#ff7675",
+            "Supermarket": "#55efc4",
+            "Bakery": "#e17055",
+            "Hair Salon": "#fd79a8",
+            "Clothes Store": "#81ecec",
+            "Park": "#00b894",
+            "Library": "#a29bfe",
+            "Sushi Restaurant": "#ff7675",
+            "Mountain": "#b2bec3",
+            "Stadium": "#e17055",
+            "Theme Park": "#fdcb6e",
+            "Bus Stop": "#0984e3",
+            "Italian Restaurant": "#e17055",
+            "University": "#a29bfe",
+            "Default": "#b2bec3"
         };
 
         function getDecorColor(categoryName) {
             for (const [key, color] of Object.entries(DECOR_COLORS)) {
                 if (categoryName.includes(key)) return color;
             }
-            return "#b2bec3"; // Roadside grey
+            return "#b2bec3";
         }
 
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -132,7 +153,6 @@
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
 
-        // Update hidden form inputs whenever the map moves or zooms
         map.on('moveend', function() {
             const center = map.getCenter();
             document.getElementById('formLat').value = center.lat;
@@ -140,10 +160,8 @@
             document.getElementById('formZoom').value = map.getZoom();
         });
 
-        // Load all cached POIs from backend safely
         const cachedPOIs = JSON.parse('{{ pois | tojson | safe }}');
 
-        // Render all POI markers on the map color-coded by decor type
         cachedPOIs.forEach(poi => {
             const color = getDecorColor(poi.category);
             const marker = L.circleMarker([poi.lat, poi.lon], {
@@ -154,15 +172,14 @@
                 opacity: 1,
                 fillOpacity: 0.9
             }).addTo(map);
-            
+
             marker.bindPopup(`<b>${poi.name}</b><br>Category: ${poi.category}`);
         });
 
         let radarCenter = [initialLat, initialLon];
-        const radarRadius = 100; // Fixed 100-meter detector radius
+        const radarRadius = 100;
 
-        // Add Radar Circle and Marker to Map
-        let radarMarker = L.marker(radarCenter, {draggable: true}).addTo(map)
+        let radarMarker = L.marker(radarCenter, { draggable: true }).addTo(map)
             .bindPopup("<b>Detector Center</b><br>Drag or click map to move.").openPopup();
 
         let radarCircle = L.circle(radarCenter, {
@@ -183,15 +200,14 @@
             return R * c;
         }
 
-        // Zone Decor Summary Function (with Roadside suppression)
         function updateZoneSummary(foundPOIs) {
             const summaryContainer = document.getElementById('zone-summary-list');
             if (!summaryContainer) return;
             summaryContainer.innerHTML = '';
-            
+
             let uniqueCategories = new Set();
             let hasNonRoadside = false;
-            
+
             foundPOIs.forEach(p => {
                 let catName = p.category.split('(')[0].trim();
                 if (catName !== "Default" && catName !== "Roadside") {
@@ -201,28 +217,26 @@
                     uniqueCategories.add("Roadside");
                 }
             });
-            
+
             if (hasNonRoadside) {
                 uniqueCategories.delete("Roadside");
                 uniqueCategories.delete("Default");
             }
-            
+
             if (uniqueCategories.size === 0) {
-                summaryContainer.innerHTML = `<span class="badge bg-secondary" style="background:#6c757d; color:white; padding:4px 8px; border-radius:4px; font-size:11px;">Only Roadside Nearby</span>`;
+                summaryContainer.innerHTML = `<span class="badge text-bg-secondary">Only Roadside Nearby</span>`;
                 return;
             }
-            
+
             uniqueCategories.forEach(cat => {
                 let color = getDecorColor(cat);
                 let badge = document.createElement('span');
                 badge.className = 'badge border px-2 py-1';
                 badge.style.backgroundColor = color + '33';
                 badge.style.borderColor = color;
-                badge.style.color = '#333';
-                badge.style.fontWeight = 'bold';
-                badge.style.borderRadius = '4px';
-                badge.style.fontSize = '12px';
-                badge.innerHTML = `📍 ${cat}`;
+                badge.style.color = '#212529';
+                badge.style.fontWeight = '600';
+                badge.textContent = `📍 ${cat}`;
                 summaryContainer.appendChild(badge);
             });
         }
@@ -238,15 +252,14 @@
             radarCircle.setLatLng(radarCenter);
 
             const resultsContainer = document.getElementById('radarResults');
-            
             resultsContainer.innerHTML = `
-                <div style="text-align: center; padding: 20px; color: #555;">
-                    <div style="font-size: 24px; margin-bottom: 5px;">❓</div>
+                <div class="text-center py-3 text-muted">
+                    <div class="fs-4 mb-1" aria-hidden="true">❓</div>
                     <strong>Scanning 100m radius...</strong><br>
-                    <span style="font-size: 11px; color: #888;">Analyzing local map cells...</span>
+                    <span class="small">Analyzing local map cells...</span>
                 </div>
             `;
-            document.getElementById('resultCount').innerText = "...";
+            document.getElementById('resultCount').textContent = "...";
 
             setTimeout(() => {
                 let foundPOIs = [];
@@ -258,19 +271,17 @@
                     }
                 });
 
-                // Sort found POIs alphabetically by category name
                 foundPOIs.sort((a, b) => a.category.localeCompare(b.category));
 
-                document.getElementById('resultCount').innerText = foundPOIs.length;
+                document.getElementById('resultCount').textContent = foundPOIs.length;
                 resultsContainer.innerHTML = '';
 
-                // Update Zone Summary Box for this scan zone
                 updateZoneSummary(foundPOIs);
 
                 if (foundPOIs.length === 0) {
                     resultsContainer.innerHTML = `
-                        <div class="roadside-banner">
-                            🌱 No specific Decor POIs in range!<br>
+                        <div class="alert alert-warning small text-center mb-0" role="status">
+                            <span aria-hidden="true">🌱</span> No specific Decor POIs in range!<br>
                             <strong>Result: Roadside Seedling</strong> (Sticker / Coin)
                         </div>
                     `;
@@ -278,16 +289,16 @@
                     foundPOIs.forEach(poi => {
                         let decorColor = getDecorColor(poi.category);
                         resultsContainer.innerHTML += `
-                            <div class="poi-item" style="border-left: 5px solid ${decorColor};">
+                            <div class="poi-item" style="border-left-color: ${decorColor};">
                                 <strong>${poi.name}</strong><br>
-                                <span style="color: ${decorColor}; font-weight: bold;">🎁 ${poi.category}</span><br>
-                                <span style="color: #888; font-size: 11px;">📍 Distance: ${poi.distance}m away</span>
+                                <span style="color: ${decorColor}; font-weight: 700;">🎁 ${poi.category}</span><br>
+                                <span class="text-muted small">📍 Distance: ${poi.distance}m away</span>
                             </div>
                         `;
                     });
                 }
                 isScanning = false;
-            }, 1000); // 1-second crisp scan response
+            }, 1000);
         }
 
         map.on('click', function(e) {
@@ -299,11 +310,10 @@
             runRadarScan(pos.lat, pos.lng);
         });
 
-        // Search & Jump Event Listener
         document.getElementById('search-jump-btn').addEventListener('click', function() {
-            const query = document.getElementById('map-search-input').value.toLowerCase();
+            const query = document.getElementById('map-search-input').value.trim().toLowerCase();
             const foundPoi = cachedPOIs.find(p => p.name.toLowerCase().includes(query));
-            
+
             if (foundPoi) {
                 map.setView([foundPoi.lat, foundPoi.lon], 17);
                 runRadarScan(foundPoi.lat, foundPoi.lon);
@@ -316,7 +326,6 @@
             }
         });
 
-        // Initial scan on load
         runRadarScan(radarCenter[0], radarCenter[1]);
     </script>
 </body>

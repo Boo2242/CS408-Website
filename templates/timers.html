@@ -2,194 +2,193 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pikmin Bloom Helper - Timers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; background: #fff; }
-        .container { padding: 40px; display: flex; flex-wrap: wrap; gap: 20px; }
-        .timer-card {
-            background: #d9d9d9;
-            border-radius: 40px;
-            padding: 15px 25px;
-            display: flex;
-            align-items: center;
-            width: 340px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        .timer-icon-circle {
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
         }
-        .timer-icon {
-            background: #fff;
-            border-radius: 50%;
-            width: 70px;
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            margin-right: 20px;
-            border: 2px solid #ccc;
-        }
-        .timer-info h4 { margin: 0 0 5px 0; font-size: 16px; color: #333; }
-        .timer-info p { margin: 0; font-size: 14px; color: #555; }
-        .new-timer-btn {
+        .new-timer-fab {
             position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: #76c75c;
-            color: #000;
-            padding: 12px 25px;
-            border-radius: 30px;
-            font-weight: bold;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
-            font-size: 16px;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1040;
         }
-        #modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); justify-content: center; align-items: center; }
-        .modal-content { background: #fff; padding: 30px; border-radius: 10px; width: 320px; text-align: left; }
-        select, input, button.submit-btn { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; border-radius: 5px; border: 1px solid #ccc; }
     </style>
 </head>
-<body>
+<body class="bg-light min-vh-100">
+    {% include "_navbar.html" %}
 
-    <nav style="display: flex; justify-content: space-between; align-items: center; padding: 10px 30px; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif;">
-        <div style="font-weight: bold; font-size: 18px;">Pikmin Bloom Helper</div>
-        <div style="display: flex; gap: 20px; color: #555;">
-            <a href="{{ url_for('index') }}" style="text-decoration: none; color: inherit;">Home</a>
-            <a href="{{ url_for('timers_page') }}" style="text-decoration: none; color: inherit;">Timers</a>
-            <a href="{{ url_for('map_page') }}" style="text-decoration: none; color: inherit;">Map</a>
-            <a href="{{ url_for('tracker') }}" style="text-decoration: none; color: inherit;">Decor</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Friends</a>
-            <a href="{{ url_for('calculators_page') }}" style="text-decoration: none; color: inherit;">Calculators</a>
-            <a href="#" style="text-decoration: none; color: inherit;">Chat</a>
+    <main class="container py-4 pb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Timers &amp; Expeditions</h1>
         </div>
-        <div>
-        <div>
-            <a href="{{ url_for('account') }}" title="Account Settings" style="display: inline-flex; align-items: center; text-decoration: none;">
-                <img src="{{ get_avatar_url(current_user.profile_picture) }}" 
-                    alt="Profile" 
-                    style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #ddd; cursor: pointer;">
-            </a>
-        </div>
-    </nav>
 
-    <div class="container">
-        {% for exp in expeditions %}
-        <div class="timer-card">
-            <div class="timer-icon" style="overflow: hidden; padding: 0;">
-                {% if 'Fruit' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/apple.png') }}" alt="Fruit" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Seedling' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/pikmin/gold_seedling.png') }}" alt="Seedling" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Red' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/red_mushroom.png') }}" alt="Red Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Purple' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/purple_mushroom.png') }}" alt="Purple Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'White' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/white_mushroom.png') }}" alt="White Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Yellow' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/yellow_mushroom.png') }}" alt="Yellow Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Blue' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/blue_mushroom.png') }}" alt="Blue Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Rock' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/grey_mushroom.png') }}" alt="Grey Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Pink' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/pink_mushroom.png') }}" alt="Pink Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% elif 'Ice' in exp.title %}
-                    <img src="{{ url_for('static', filename='images/ice_mushroom.png') }}" alt="Ice Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% else %}
-                    <img src="{{ url_for('static', filename='images/red_mushroom.png') }}" alt="Mushroom" style="width: 50%; height: 50%; object-fit: cover;">
-                {% endif %}
+        <div class="row g-3">
+            {% for exp in expeditions %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="timer-icon-circle rounded-circle bg-light border d-flex align-items-center justify-content-center p-2">
+                            {% if 'Fruit' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/apple.png') }}" alt="Fruit expedition icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Seedling' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/pikmin/gold_seedling.png') }}" alt="Seedling expedition icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Red' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/red_mushroom.png') }}" alt="Red mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Purple' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/purple_mushroom.png') }}" alt="Purple mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'White' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/white_mushroom.png') }}" alt="White mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Yellow' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/yellow_mushroom.png') }}" alt="Yellow mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Blue' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/blue_mushroom.png') }}" alt="Blue mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Rock' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/grey_mushroom.png') }}" alt="Grey mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Pink' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/pink_mushroom.png') }}" alt="Pink mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% elif 'Ice' in exp.title %}
+                                <img src="{{ url_for('static', filename='images/ice_mushroom.png') }}" alt="Ice mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% else %}
+                                <img src="{{ url_for('static', filename='images/red_mushroom.png') }}" alt="Mushroom icon" class="img-fluid object-fit-contain" width="40" height="40">
+                            {% endif %}
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <h2 class="h6 fw-bold mb-1">{{ exp.title }}</h2>
+                            <p class="timer text-muted small mb-2" aria-live="polite" data-id="{{ exp.id }}" data-endtime="{{ exp.end_time.strftime('%Y-%m-%d %H:%M:%S') }}">
+                                Loading...
+                            </p>
+                            <form action="{{ url_for('delete_expedition', exp_id=exp.id) }}" method="POST" class="m-0">
+                                <button type="submit" onclick="stopJingle()" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
+                                    [Dismiss / Stop Alarm]
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="timer-info">
-                <h4>{{ exp.title }}</h4>
-                <p class="timer" data-id="{{ exp.id }}" data-endtime="{{ exp.end_time.strftime('%Y-%m-%d %H:%M:%S') }}">Loading...</p>
-                <form action="{{ url_for('delete_expedition', exp_id=exp.id) }}" method="POST" style="margin-top: 5px;">
-                    <button type="submit" onclick="stopJingle()" style="background:none; border:none; color:red; cursor:pointer; font-size:12px; padding:0;">[Dismiss / Stop Alarm]</button>
+            {% else %}
+            <div class="col-12">
+                <div class="alert alert-light border text-muted mb-0">
+                    No active timers running. Click <strong>+ New Timer</strong> below to start one!
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <button
+        type="button"
+        class="btn btn-success rounded-pill fw-bold shadow px-4 py-2 new-timer-fab"
+        data-bs-toggle="modal"
+        data-bs-target="#newTimerModal"
+    >
+        + New Timer
+    </button>
+
+    <!-- Add Timer / Expedition Modal -->
+    <div class="modal fade" id="newTimerModal" tabindex="-1" aria-labelledby="newTimerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="newTimerModalLabel">Add Timer / Expedition</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ url_for('add_expedition') }}" method="POST">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="timerTitleSelect" class="form-label fw-semibold">Select Item</label>
+                            <select id="timerTitleSelect" name="title" class="form-select">
+                                <optgroup label="Mushrooms">
+                                    <option value="Small Red Mushroom">Small Red Mushroom</option>
+                                    <option value="Normal Red Mushroom">Normal Red Mushroom</option>
+                                    <option value="Large Red Mushroom">Large Red Mushroom</option>
+                                    <option value="Giant Red Mushroom">Giant Red Mushroom</option>
+
+                                    <option value="Small Yellow Mushroom">Small Yellow Mushroom</option>
+                                    <option value="Normal Yellow Mushroom">Normal Yellow Mushroom</option>
+                                    <option value="Large Yellow Mushroom">Large Yellow Mushroom</option>
+                                    <option value="Giant Yellow Mushroom">Giant Yellow Mushroom</option>
+
+                                    <option value="Small Blue Mushroom">Small Blue Mushroom</option>
+                                    <option value="Normal Blue Mushroom">Normal Blue Mushroom</option>
+                                    <option value="Large Blue Mushroom">Large Blue Mushroom</option>
+                                    <option value="Giant Blue Mushroom">Giant Blue Mushroom</option>
+
+                                    <option value="Small Purple Mushroom">Small Purple Mushroom</option>
+                                    <option value="Normal Purple Mushroom">Normal Purple Mushroom</option>
+                                    <option value="Large Purple Mushroom">Large Purple Mushroom</option>
+                                    <option value="Giant Purple Mushroom">Giant Purple Mushroom</option>
+
+                                    <option value="Small White Mushroom">Small White Mushroom</option>
+                                    <option value="Normal White Mushroom">Normal White Mushroom</option>
+                                    <option value="Large White Mushroom">Large White Mushroom</option>
+                                    <option value="Giant White Mushroom">Giant White Mushroom</option>
+
+                                    <option value="Small Rock Mushroom">Small Grey Mushroom</option>
+                                    <option value="Normal Rock Mushroom">Normal Grey Mushroom</option>
+                                    <option value="Large Rock Mushroom">Large Grey Mushroom</option>
+                                    <option value="Giant Rock Mushroom">Giant Grey Mushroom</option>
+
+                                    <option value="Small Pink Mushroom">Small Pink Mushroom</option>
+                                    <option value="Normal Pink Mushroom">Normal Pink Mushroom</option>
+                                    <option value="Large Pink Mushroom">Large Pink Mushroom</option>
+                                    <option value="Giant Pink Mushroom">Giant Pink Mushroom</option>
+
+                                    <option value="Small Ice Mushroom">Small Ice Mushroom</option>
+                                    <option value="Normal Ice Mushroom">Normal Ice Mushroom</option>
+                                    <option value="Large Ice Mushroom">Large Ice Mushroom</option>
+                                    <option value="Giant Ice Mushroom">Giant Ice Mushroom</option>
+                                </optgroup>
+                                <optgroup label="Other Activities">
+                                    <option value="Fruit Expedition">Fruit Expedition</option>
+                                    <option value="Seedling Expedition">Seedling Expedition</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="timerMinutesInput" class="form-label fw-semibold">Duration (Minutes)</label>
+                            <input
+                                type="number"
+                                id="timerMinutesInput"
+                                name="minutes"
+                                class="form-control"
+                                value="15"
+                                required
+                                min="1"
+                            >
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success fw-semibold">Start Timer</button>
+                    </div>
                 </form>
             </div>
         </div>
-        {% else %}
-        <p style="color: #777; margin: 20px;">No active timers running. Click "+ New Timer" below!</p>
-        {% endfor %}
     </div>
 
-    <button class="new-timer-btn" onclick="openModal()">+ New Timer</button>
-
-    <div id="modal">
-        <div class="modal-content">
-            <h3>Add Timer / Expedition</h3>
-            <form action="{{ url_for('add_expedition') }}" method="POST">
-                <label>Select Item:</label>
-                <select name="title">
-                    <optgroup label="Mushrooms">
-                        <option value="Small Red Mushroom">Small Red Mushroom</option>
-                        <option value="Normal Red Mushroom">Normal Red Mushroom</option>
-                        <option value="Large Red Mushroom">Large Red Mushroom</option>
-                        <option value="Giant Red Mushroom">Giant Red Mushroom</option>
-
-                        <option value="Small Yellow Mushroom">Small Yellow Mushroom</option>
-                        <option value="Normal Yellow Mushroom">Normal Yellow Mushroom</option>
-                        <option value="Large Yellow Mushroom">Large Yellow Mushroom</option>
-                        <option value="Giant Yellow Mushroom">Giant Yellow Mushroom</option>
-
-                        <option value="Small Blue Mushroom">Small Blue Mushroom</option>
-                        <option value="Normal Blue Mushroom">Normal Blue Mushroom</option>
-                        <option value="Large Blue Mushroom">Large Blue Mushroom</option>
-                        <option value="Giant Blue Mushroom">Giant Blue Mushroom</option>    
-                        
-                        <option value="Small Purple Mushroom">Small Purple Mushroom</option>
-                        <option value="Normal Purple Mushroom">Normal Purple Mushroom</option>
-                        <option value="Large Purple Mushroom">Large Purple Mushroom</option>
-                        <option value="Giant Purple Mushroom">Giant Purple Mushroom</option>
-
-                        <option value="Small White Mushroom">Small White Mushroom</option>
-                        <option value="Normal White Mushroom">Normal White Mushroom</option>
-                        <option value="Large White Mushroom">Large White Mushroom</option>
-                        <option value="Giant White Mushroom">Giant White Mushroom</option>
-
-                        <option value="Small Rock Mushroom">Small Grey Mushroom</option>
-                        <option value="Normal Rock Mushroom">Normal Grey Mushroom</option>
-                        <option value="Large Rock Mushroom">Large Grey Mushroom</option>
-                        <option value="Giant Rock Mushroom">Giant Grey Mushroom</option>
-
-                        <option value="Small Pink Mushroom">Small Pink Mushroom</option>
-                        <option value="Normal Pink Mushroom">Normal Pink Mushroom</option>
-                        <option value="Large Pink Mushroom">Large Pink Mushroom</option>
-                        <option value="Giant Pink Mushroom">Giant Pink Mushroom</option>
-
-                        <option value="Small Ice Mushroom">Small Ice Mushroom</option>
-                        <option value="Normal Ice Mushroom">Normal Ice Mushroom</option>
-                        <option value="Large Ice Mushroom">Large Ice Mushroom</option>
-                        <option value="Giant Ice Mushroom">Giant Ice Mushroom</option>
-
-                    </optgroup>
-                    <optgroup label="Other Activities">
-                        <option value="Fruit Expedition">Fruit Expedition</option>
-                        <option value="Seedling Expedition">Seedling Expedition</option>
-                    </optgroup>
-                </select>
-                <label>Duration (Minutes):</label>
-                <input type="number" name="minutes" value="15" required min="1">
-                <button type="submit" class="submit-btn" style="background:#76c75c; font-weight:bold; cursor:pointer;">Start Timer</button>
-                <button type="button" onclick="closeModal()" style="background:#ccc; cursor:pointer;">Cancel</button>
-            </form>
-        </div>
-    </div>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        if (Notification.permission !== "granted") {
+        if ("Notification" in window && Notification.permission !== "granted") {
             Notification.requestPermission();
         }
 
         let jingleInterval = null;
 
-        // Repeating celebratory jingle using Web Audio API
         function playRepeatingJingle() {
-            if (jingleInterval) return; // Already playing
-            
+            if (jingleInterval) return;
+
             const playTone = () => {
                 try {
                     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 arpeggio
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
                     notes.forEach((freq, index) => {
                         setTimeout(() => {
                             if (!jingleInterval) return;
@@ -205,11 +204,13 @@
                             osc.stop(audioCtx.currentTime + 0.3);
                         }, index * 150);
                     });
-                } catch(e) { console.log(e); }
+                } catch (e) {
+                    console.log(e);
+                }
             };
 
             playTone();
-            jingleInterval = setInterval(playTone, 1500); // Repeat every 1.5 seconds
+            jingleInterval = setInterval(playTone, 1500);
         }
 
         function stopJingle() {
@@ -219,24 +220,23 @@
             }
         }
 
-        function openModal() { document.getElementById('modal').style.display = 'flex'; }
-        function closeModal() { document.getElementById('modal').style.display = 'none'; }
-
         const completedTimers = new Set();
 
         function updateTimers() {
             document.querySelectorAll('.timer').forEach(el => {
                 const id = el.getAttribute('data-id');
                 const endTime = new Date(el.getAttribute('data-endtime') + ' UTC').getTime();
-                const now = new Date().getTime();
+                const now = Date.now();
                 const distance = endTime - now;
-                
+
                 if (distance < 0) {
-                    el.innerText = "COMPLETED!";
+                    el.textContent = "COMPLETED!";
+                    el.classList.remove("text-muted");
+                    el.classList.add("text-success", "fw-bold");
                     if (!completedTimers.has(id)) {
                         completedTimers.add(id);
                         playRepeatingJingle();
-                        if (Notification.permission === "granted") {
+                        if ("Notification" in window && Notification.permission === "granted") {
                             new Notification("Pikmin Timer Completed!", {
                                 body: "Your expedition or mushroom battle has finished! Click Dismiss to stop the alarm."
                             });
@@ -246,15 +246,15 @@
                     const hours = Math.floor(distance / (1000 * 60 * 60));
                     const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
                     const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                    
-                    if (hours > 0) {
-                        el.innerText = `${hours} hr ${minutes} min ${seconds} sec`;
-                    } else {
-                        el.innerText = `${minutes} min ${seconds} sec`;
-                    }
+
+                    el.textContent = hours > 0
+                        ? `${hours} hr ${minutes} min ${seconds} sec`
+                        : `${minutes} min ${seconds} sec`;
                 }
             });
         }
+
+        updateTimers();
         setInterval(updateTimers, 1000);
     </script>
 </body>

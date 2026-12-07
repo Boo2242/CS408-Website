@@ -828,14 +828,9 @@ def respond_friend_request(request_id, action):
 
 # --- 4. Helper Function & Route for Friend's Read-Only Tracker ---
 def get_user_decor_stats(user_id):
-    # Adjust query based on your tracker/decor model structure
-    # Returns total decor count and rare decor count for a given user
-    from models import UserDecor  # or whatever table stores user collected decors
-    user_decors = UserDecor.query.filter_by(user_id=user_id).all()
-    
-    total_count = len(user_decors)
-    # Assuming rare decors have a specific flag or category
-    rare_count = sum(1 for d in user_decors if getattr(d, 'is_rare', False))
+    progress_items = UserDecorProgress.query.filter_by(user_id=user_id).all()
+    total_count = sum(1 for p in progress_items if p.status in ['decor', 'rare'])
+    rare_count = sum(1 for p in progress_items if p.status == 'rare')
     return total_count, rare_count
 
 @app.route('/friend/tracker/<int:friend_id>')
