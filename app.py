@@ -183,13 +183,6 @@ class Expedition(db.Model):
     duration_minutes = db.Column(db.Integer, nullable=False)
     end_time = db.Column(db.DateTime, nullable=False)
 
-with app.app_context():
-    db.create_all()
-    if not Category.query.first():
-        for cat_name, pool in PIKMIN_POOLS.items():
-            db.session.add(Category(name=cat_name, is_official=True, allowed_pikmin=pool))
-        db.session.commit()
-
 class CachedPOI(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     osm_id = db.Column(db.BigInteger, unique=True, nullable=True) # Tracks unique OSM element ID
@@ -198,6 +191,14 @@ class CachedPOI(db.Model):
     lon = db.Column(db.Float, nullable=False)
     category = db.Column(db.String(50), nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+with app.app_context():
+    db.create_all()
+    if not Category.query.first():
+        for cat_name, pool in PIKMIN_POOLS.items():
+            db.session.add(Category(name=cat_name, is_official=True, allowed_pikmin=pool))
+        db.session.commit()
+
 
 def get_decor_info(tags):
     # Priority keys that dictate specific decor types (like cuisine or specific shop types)
